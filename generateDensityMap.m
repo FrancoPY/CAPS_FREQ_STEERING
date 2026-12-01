@@ -1,4 +1,4 @@
-sample = 'Simulation_2Inc_CAPS_FreqSteering_v8';
+sample = 'Simulation_Bgnd_CAPS_FreqSteering_v8';
 
 Nx = 3000;
 Ny = 2000;
