@@ -5,4 +5,4 @@
 #SBATCH --nodelist=worker12
 #SBATCH --output="generateDensityMap_2Inc_w8.out"
 
-srun matlab -nosplash -nodesktop -nodisplay -r "simulateInc9_2Inc_CAPS_steering_freq;  exit"
+srun matlab -nosplash -nodesktop -nodisplay -r "generateDensityMap;  exit"
