@@ -2,7 +2,7 @@
 #SBATCH --gpus-per-node=1
 #SBATCH --nodes=1
 #SBATCH --partition=thinkstation
-#SBATCH --nodelist=worker11
-#SBATCH --output="simulate_2Bngd_w8.out"
+#SBATCH --nodelist=worker12
+#SBATCH --output="barrido_simulaciones_cuadrado.out"
 
-srun matlab -nosplash -nodesktop -nodisplay -r "simulateBgnd6_CAPS_steering_freq;  exit"
+srun matlab -nosplash -nodesktop -nodisplay -r "BA_COMPUTE_DeMuSC_Cuadrado_Barrido;  exit"

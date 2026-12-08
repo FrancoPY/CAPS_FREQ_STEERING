@@ -24,6 +24,10 @@ xbL = [xc-R-gap-L/2, xc-R-gap];
 xbR = [xc+R+gap, xc+R+gap+L/2];
 zb  = zi;
 
+logFile = fullfile(pwd,'resultados_cuadrado_barrido.txt');
+fid = fopen(logFile,'w','n','UTF-8');
+resultados = {};
+
 sets(1).ref = 'Simulation_Bgnd_CAPS_FreqSteering_v7.1_m2';
 sets(1).sam = 'Simulation_Inc_CAPS_FreqSteering_v7.1_m2';
 sets(1).freqs = [3.5e6 4.5e6 5.5e6];
@@ -62,25 +66,33 @@ for s = 1:numel(sets)
         maskInc = XX>=xi(1) & XX<=xi(2) & ZZ>=zi(1) & ZZ<=zi(2);
         maskBg  = ((XX>=xbL(1) & XX<=xbL(2)) | (XX>=xbR(1) & XX<=xbR(2))) & ZZ>=zb(1) & ZZ<=zb(2);
 
-        fprintf('\n===== %s | %s =====\n', nombre, refSample);
-        fprintf('Inc: n=%d | Fondo: n=%d\n', nnz(maskInc), nnz(maskBg));
-        fprintf('Iter\tInclusion\tFondo\n');
+        dualPrintf(fid, '\n===== %s | %s =====\n', nombre, refSample);
+        dualPrintf(fid, 'Inc: n=%d | Fondo: n=%d\n', nnz(maskInc), nnz(maskBg));
+        dualPrintf(fid, 'Iter\tInclusion\tFondo\n');
 
         AtA = prob.A'*prob.A;
         Aty = prob.A'*prob.y;
         for k = 1:numel(iters)
             raw = cgs(AtA, Aty, 1e-5, iters(k), [], [], 6*ones(size(prob.A,2),1));
             img = reshape(raw, prob.size);
-            imprimirStats(sprintf('%d', iters(k)), img, maskInc, maskBg);
+            resultados(end+1,:) = imprimirStats(fid, nombre, sprintf('%d', iters(k)), img, maskInc, maskBg);
         end
-        imprimirStats(sprintf('TV (iter %d)', maxIterTV), res.image, maskInc, maskBg);
+        resultados(end+1,:) = imprimirStats(fid, nombre, sprintf('TV (iter %d)', maxIterTV), res.image, maskInc, maskBg);
+        save(fullfile(pwd,'resultados_cuadrado_barrido.mat'), 'resultados');
     end
 end
+fclose(fid);
 
-function imprimirStats(etiqueta, img, maskInc, maskBg)
+function fila = imprimirStats(fid, nombre, etiqueta, img, maskInc, maskBg)
     vInc = img(maskInc); vInc = vInc(~isnan(vInc));
     vBg  = img(maskBg);  vBg  = vBg(~isnan(vBg));
-    fprintf('%s\t%.2f ± %.2f\t%.2f ± %.2f\n', etiqueta, mean(vInc), std(vInc), mean(vBg), std(vBg));
+    fila = {nombre, etiqueta, mean(vInc), std(vInc), mean(vBg), std(vBg)};
+    dualPrintf(fid, '%s\t%.2f ± %.2f\t%.2f ± %.2f\n', etiqueta, fila{3}, fila{4}, fila{5}, fila{6});
+end
+
+function dualPrintf(fid, fmt, varargin)
+    fprintf(1, fmt, varargin{:});
+    fprintf(fid, fmt, varargin{:});
 end
 
 function [baStack, x, z] = calcBaStack(freq, refSample, samSample, probe, basedir, angNum, nFrames, c0, B_r, zMaxProc)
